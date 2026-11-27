@@ -78,12 +78,8 @@ def sampled_softmax_uniform_loss(
     mask = pos_ids.unsqueeze(1) == neg_ids
     neg_scores = neg_scores.masked_fill(mask, -torch.inf)
 
-    loss = (
-        -pos_scores
-        + torch.logsumexp(
-            torch.cat([pos_scores.unsqueeze(1), neg_scores], dim=1), dim=1
-        )
-    ).mean()
+    scores = torch.cat([pos_scores.unsqueeze(1), neg_scores], dim=1)
+    loss = (-pos_scores + torch.logsumexp(scores, dim=1)).mean()
 
     return loss
 
